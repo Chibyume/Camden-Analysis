@@ -1,4 +1,4 @@
--- Recruiter case study. Source: 2022 ACS 5-year estimates, ZIP Code Tabulation Areas.
+-- Original warehouse analysis. Source: 2022 ACS 5-year estimates, ZIP Code Tabulation Areas.
 
 -- Build a one-row-per-ZCTA snapshot using the two documented Census variables.
 SELECT

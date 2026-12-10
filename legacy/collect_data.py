@@ -1,3 +1,5 @@
+"""Historical collector. Read legacy/README.md before interpreting its columns."""
+
 import os
 
 import requests
@@ -16,18 +18,18 @@ SUBJECT_VARS = ",".join([
     "S1901_C01_012E",   # median household income
     "S1701_C03_001E",   # poverty rate
     "S2301_C04_001E",   # unemployment rate
-    "S1501_C02_015E",   # pct high school grad or higher (25+)
+    "S1501_C02_015E",   # 2022: bachelor’s degree or higher (25+), historical field name
     "S2701_C05_001E",   # pct uninsured
-    "S2201_C03_001E",   # pct households receiving SNAP
+    "S2201_C03_001E",   # household count receiving SNAP (legacy field snap_rate)
 ])
 
 # profile table variables -- rent, vehicle access, race breakdown
 PROFILE_VARS = ",".join([
     "DP04_0134E",       # median gross rent
     "DP04_0058PE",      # pct occupied units with no vehicle
-    "DP05_0071PE",      # pct hispanic or latino
-    "DP05_0077PE",      # pct white alone
-    "DP05_0078PE",      # pct black or african american
+    "DP05_0071PE",      # historical mapping; see legacy/README.md
+    "DP05_0077PE",      # historical mapping; see legacy/README.md
+    "DP05_0078PE",      # historical mapping; see legacy/README.md
 ])
 
 

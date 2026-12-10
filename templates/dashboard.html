@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>Camden County | Benefits outreach</title>
+<style>
+*{box-sizing:border-box}html{background:#f4f3ed;color:#18383d;font:16px/1.5 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif}body{margin:0}main{max-width:1100px;margin:auto;padding:38px 28px 24px}.mast{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #98aaa4;padding-bottom:10px}.tag,.over{font-size:.72rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase;color:#17625f}.by{font-size:.82rem;color:#496361}h1,h2,h3,p{margin:0}h1{font:clamp(2.35rem,5vw,4.4rem)/1.04 Georgia,serif;letter-spacing:-.045em;max-width:800px;margin:22px 0 14px}.dek{font-size:1.1rem;max-width:820px;color:#425b5b;margin-bottom:24px}.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.card,.compare,.next{background:#fffefa;border:1px solid #d0d8d1;border-radius:8px;padding:20px}.card h2,.compare h2,.next h2{font-size:1.2rem;line-height:1.3;margin:.25em 0}.caption,.units{font-size:.83rem;color:#526763}.chart{width:100%;height:auto;display:block}.panel{display:grid;grid-template-columns:1.1fr 1fr;gap:15px;margin:16px 0}.pair{display:flex;gap:10px;align-items:center;margin:12px 0;flex-wrap:wrap}select{font:inherit;background:#fff;color:inherit;border:1px solid #77948b;border-radius:4px;padding:5px 8px}select:focus-visible{outline:3px solid #166c68;outline-offset:2px}.results{display:grid;grid-template-columns:1fr 1fr;gap:12px}.result{border-top:2px solid #91a59d;padding-top:7px}.result strong,.result small,.result b{display:block}.result strong{font-size:1.5rem;font-variant-numeric:tabular-nums}.result small{font-size:.82rem;color:#425a57}.result b{font-size:.95rem}.supported{color:#17625f}.inconclusive{color:#6b5041}.next{background:#e3ede6}.next p{margin-top:10px}.method{margin:18px 0 6px;border-top:1px solid #aab8af;padding-top:12px;color:#465f5a;font-size:.86rem}summary{cursor:pointer;color:#244d47;font-weight:650}details p{margin:.6em 0}a{color:#126362}.axis{font-size:11px;fill:#5b6d68}.z{font-size:12px;fill:#244341}.val{font-size:12px;fill:#244341;font-weight:650}
+@media(max-width:760px){main{padding:20px 12px}.charts,.panel{grid-template-columns:1fr}.by{font-size:.72rem}.card,.compare,.next{padding:14px}.tag,.over{font-size:.65rem}}@media print{html{background:white}main{padding:0}.card,.next,.compare{break-inside:avoid}}
+
+.table-wrap{overflow-x:auto}table{width:100%;margin:14px 0 6px;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px;border-bottom:1px solid #d8dfd9}th:first-child,td:first-child{text-align:left}caption{text-align:left;font-weight:650}header small{color:#425b5b}.evidence{margin:16px 0}.evidence p{max-width:85ch}.result{margin-top:8px}
+</style></head><body><main>
+<header class="mast"><span class="tag">Camden County, New Jersey</span><span class="by">Alexander Rubio · Community data analysis</span></header>
+<h1>Where should a nonprofit investigate gaps in SNAP outreach?</h1>
+<p class="dek">In 2018–2022, 08102 and 08104 had high estimated poverty. Their poverty rates were too uncertain to rank. Household survey responses give outreach planners a different way to weigh the scale of need.</p>
+<section class="charts" aria-label="Area estimates">@@CHARTS@@</section>
+<section class="panel">
+<article class="compare"><p class="over">03 &nbsp; / &nbsp; Compare two areas</p><h2>Which differences hold up?</h2>
+<label class="pair">Area pair <select id="pairs">@@OPTIONS@@</select></label>
+<p class="caption">Each gap is the second area minus the first.</p><div id="results" class="results" aria-live="polite">@@DEFAULT@@</div></article>
+<article class="next"><p class="over">04 &nbsp; / &nbsp; Outreach decision</p><h2>Start the service review in 08104.</h2>
+<p>In 08104, @@SIGNAL04@@ households below poverty reported no SNAP in the prior 12 months. In 08102, the estimate was @@SIGNAL02@@. Margins are at 90% confidence.</p>
+<p>Ask partners how many distinct households from each area they already reach. If eligible households seldom reach screening, test an outreach shift. If screened households stall at submission, test application assistance.</p></article></section>
+<section class="card evidence"><p class="over">05 &nbsp; / &nbsp; Household evidence</p><h2>What households below poverty reported</h2>
+<p>Five-year ACS estimates of SNAP receipt in the prior 12 months, shown with published 90% margins. A survey response cannot establish eligibility, explain nonreceipt, or identify a household for outreach.</p>
+<div class="table-wrap">@@HOUSEHOLDS@@</div></section>
+<details class="method"><summary>Sources, methods and limits</summary><p>The 2018–2022 American Community Survey supplies median household income (B19013), individual poverty (B17001), and household SNAP receipt by poverty status (B22003). ZIP Code Tabulation Areas approximate postal ZIP codes. These five areas do not represent all of Camden County.</p>
+<p>Poverty margins use the Census proportion approximation. “pp” means percentage points. Two-sided tests assume negligible covariance between areas. The Holm adjustment covers 20 income and poverty tests at a family-wise error rate of 10%. The SNAP counts are descriptive and are outside those tests.</p><p><a href="https://github.com/Chibyume/Camden-Analysis">Sources, data and code on GitHub</a></p></details>
+</main><script id="comparisons" type="application/json">@@DATA@@</script><script>
+const comparisons = JSON.parse(document.querySelector('#comparisons').textContent);
+const select = document.querySelector('#pairs');
+function render() {
+  const entries = comparisons[select.value].map(({indicator, gap, status, p}) => {
+    const div = document.createElement('div');
+    div.className = 'result';
+    for (const [tag, value] of [['span', indicator], ['strong', gap], ['b', status], ['small', p]]) {
+      const el = document.createElement(tag);
+      el.textContent = value;
+      if (tag === 'b') el.className = status.toLowerCase();
+      div.append(el);
+    }
+    return div;
+  });
+  document.querySelector('#results').replaceChildren(...entries);
+}
+select.addEventListener('change', render);
+render();
+</script></body></html>
