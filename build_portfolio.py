@@ -75,7 +75,10 @@ def csv_text(rows):
     out = io.StringIO()
     writer = csv.DictWriter(out, fieldnames=list(rows[0]), lineterminator="\n")
     writer.writeheader()
-    writer.writerows(rows)
+    # Platform math libraries can differ in the last binary digit. Report 12
+    # significant digits in exported CSVs. All statistical tests run before this.
+    for row in rows:
+        writer.writerow({k: format(v, ".12g") if isinstance(v, float) else v for k,v in row.items()})
     return out.getvalue()
 
 
@@ -100,7 +103,7 @@ def chart(snapshot, kind, number):
     unit = "2022 dollars" if income else "Percent of people with determined poverty status"
     scale = 120_000 if income else 60
     def x(value):
-        return 54 + 246 * value / scale
+        return round(54 + 246 * value / scale, 4)
     marks = []
     for i in range(5):
         value = scale * i / 4
@@ -146,6 +149,8 @@ def build(destination):
                        "@@OPTIONS@@": "".join(f'<option{" selected" if k==DEFAULT_PAIR else ""}>{k}</option>' for k in grouped)}.items():
         html = html.replace(key, value)
     (destination/"dashboard.html").write_text(html, encoding="utf-8")
+    with zipfile.ZipFile(destination/"Camden-Dashboard.zip", "w") as archive:
+        archive.writestr(zipfile.ZipInfo("dashboard.html"), html.encode("utf-8"), compress_type=zipfile.ZIP_STORED)
     brief = ["# Camden outreach evidence", "",
              "The 2018–2022 ACS estimated how many households below poverty reported receiving SNAP in the previous 12 months. Each entry is a household count with its published 90% margin of error.", "",
              "| ZCTA | Received SNAP | Reported no SNAP |", "| --- | ---: | ---: |"]

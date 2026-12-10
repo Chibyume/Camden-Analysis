@@ -59,6 +59,8 @@ class StudyTests(unittest.TestCase):
             for file in dest.iterdir():
                 self.assertEqual(file.read_bytes(), (ROOT/"reports"/file.name).read_bytes(), file.name)
             html = (dest/"dashboard.html").read_text()
+            with zipfile.ZipFile(dest/"Camden-Dashboard.zip") as download:
+                self.assertEqual(download.read("dashboard.html").decode(), html)
             data = json.loads(re.search(r'<script id="comparisons" type="application/json">(.*?)</script>', html).group(1))
             self.assertEqual(len(data), 10)
             self.assertEqual(sum(len(items) for items in data.values()), 20)

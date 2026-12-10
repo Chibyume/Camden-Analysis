@@ -4,9 +4,9 @@ I grew up in Camden, New Jersey, and wanted to know how much economic conditions
 
 **I’d start the service review in 08104 and use 08102 as a comparison.** In the 2018–2022 American Community Survey, the estimated poverty rates were too uncertain to rank those two areas. A separate household measure gives the team a reason to look at 08104 first. An estimated **1,397 ± 375 households** below poverty there reported no SNAP receipt in the prior 12 months, compared with **537 ± 181** in 08102. These are historical survey estimates with 90% margins of error. Choosing a shift location still requires current local enrollment and service records.
 
-**[Explore the evidence on GitHub](reports/evidence.md)** · **[Download the interactive dashboard](https://github.com/Chibyume/Camden-Analysis/raw/refs/heads/main/reports/dashboard.html)** · **[Download the editable Tableau workbook](https://github.com/Chibyume/Camden-Analysis/raw/refs/heads/main/reports/Camden-Outreach.twbx)**
+**[Explore the evidence on GitHub](reports/evidence.md)** · **[Download the interactive dashboard](https://github.com/Chibyume/Camden-Analysis/raw/refs/heads/main/reports/Camden-Dashboard.zip)** · **[Download the editable Tableau workbook](https://github.com/Chibyume/Camden-Analysis/raw/refs/heads/main/reports/Camden-Outreach.twbx)**
 
-The evidence page opens directly on GitHub. The dashboard runs in a browser after download, and the Tableau workbook includes its data. Neither needs Snowflake or a Census API key.
+The evidence page opens directly on GitHub. For the dashboard, unzip the download and open `dashboard.html` in a browser. The Tableau workbook includes its data. Neither needs Snowflake or a Census API key.
 
 ![Median household income and poverty rates for five Camden County ZCTAs in 2018–2022, with 90% confidence intervals. 08106 has the highest estimated median income and the lowest estimated poverty rate.](camden-snapshot.png)
 
