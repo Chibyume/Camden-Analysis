@@ -1,12 +1,18 @@
+import os
+from pathlib import Path
+
 import snowflake.connector
 import pandas as pd
 
-SNOWFLAKE_USER = "ENTER USERNAME HERE"
-SNOWFLAKE_PASSWORD = "ENTER PASSWORD HERE"
-SNOWFLAKE_ACCOUNT = "kac12786.us-east-1"
+SNOWFLAKE_USER = os.environ.get("SNOWFLAKE_USER")
+SNOWFLAKE_PASSWORD = os.environ.get("SNOWFLAKE_PASSWORD")
+SNOWFLAKE_ACCOUNT = os.environ.get("SNOWFLAKE_ACCOUNT")
 SNOWFLAKE_WAREHOUSE = "COMPUTE_WH"
 SNOWFLAKE_DATABASE = "CAMDEN_ANALYSIS"
 SNOWFLAKE_SCHEMA = "PUBLIC"
+
+if not all((SNOWFLAKE_USER, SNOWFLAKE_PASSWORD, SNOWFLAKE_ACCOUNT)):
+    raise SystemExit("Set SNOWFLAKE_USER, SNOWFLAKE_PASSWORD, and SNOWFLAKE_ACCOUNT.")
 
 conn = snowflake.connector.connect(
     user=SNOWFLAKE_USER,
@@ -106,7 +112,8 @@ print("dim_year loaded")
 
 # --- load fact table ---
 
-df = pd.read_csv(r"C:\Users\aweso\OneDrive\Desktop\Camden_Analysis\camden_data.csv")
+data_path = Path(__file__).with_name("camden_data.csv")
+df = pd.read_csv(data_path, dtype={"zip_code": str})
 
 
 def clean(val, cast=float):
@@ -117,11 +124,36 @@ def clean(val, cast=float):
 
 for _, row in df.iterrows():
     cursor.execute("""
-        INSERT INTO fact_socioeconomic
+        MERGE INTO fact_socioeconomic AS target
+        USING (
+            SELECT %s AS zip_code, %s AS year_id, %s AS median_income,
+                   %s AS poverty_rate, %s AS unemployment_rate, %s AS hs_grad_rate,
+                   %s AS uninsured_rate, %s AS snap_rate, %s AS median_gross_rent,
+                   %s AS no_vehicle_pct, %s AS pct_hispanic, %s AS pct_white,
+                   %s AS pct_black
+        ) AS source
+        ON target.zip_code = source.zip_code AND target.year_id = source.year_id
+        WHEN MATCHED THEN UPDATE SET
+            target.median_income = source.median_income,
+            target.poverty_rate = source.poverty_rate,
+            target.unemployment_rate = source.unemployment_rate,
+            target.hs_grad_rate = source.hs_grad_rate,
+            target.uninsured_rate = source.uninsured_rate,
+            target.snap_rate = source.snap_rate,
+            target.median_gross_rent = source.median_gross_rent,
+            target.no_vehicle_pct = source.no_vehicle_pct,
+            target.pct_hispanic = source.pct_hispanic,
+            target.pct_white = source.pct_white,
+            target.pct_black = source.pct_black
+        WHEN NOT MATCHED THEN INSERT
             (zip_code, year_id, median_income, poverty_rate, unemployment_rate,
              hs_grad_rate, uninsured_rate, snap_rate, median_gross_rent,
              no_vehicle_pct, pct_hispanic, pct_white, pct_black)
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        VALUES (source.zip_code, source.year_id, source.median_income,
+                source.poverty_rate, source.unemployment_rate, source.hs_grad_rate,
+                source.uninsured_rate, source.snap_rate, source.median_gross_rent,
+                source.no_vehicle_pct, source.pct_hispanic, source.pct_white,
+                source.pct_black)
     """, (
         row["zip_code"],
         int(row["year"]),

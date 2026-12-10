@@ -1,7 +1,11 @@
+import os
+
 import requests
 import pandas as pd
 
-API_KEY = "c1006779a680d98e229637053d42913a0d7f8ddb"
+API_KEY = os.environ.get("CENSUS_API_KEY")
+if not API_KEY:
+    raise SystemExit("Set CENSUS_API_KEY before running the collector.")
 
 ZIP_CODES = ["08102", "08103", "08104", "08105", "08106"]
 YEARS = [2019, 2021, 2022]
@@ -35,7 +39,7 @@ def fetch_subject(year, zip_code):
         "key": API_KEY
     }
     try:
-        resp = requests.get(url, params=params)
+        resp = requests.get(url, params=params, timeout=30)
         if resp.status_code != 200:
             print(f"  subject table failed for {zip_code} {year}: {resp.status_code}")
             return {}
@@ -43,8 +47,8 @@ def fetch_subject(year, zip_code):
         if len(data) < 2:
             return {}
         return dict(zip(data[0], data[1]))
-    except Exception as e:
-        print(f"  error fetching subject for {zip_code} {year}: {e}")
+    except (requests.RequestException, ValueError):
+        print(f"  error fetching subject for {zip_code} {year}")
         return {}
 
 
@@ -56,7 +60,7 @@ def fetch_profile(year, zip_code):
         "key": API_KEY
     }
     try:
-        resp = requests.get(url, params=params)
+        resp = requests.get(url, params=params, timeout=30)
         if resp.status_code != 200:
             print(f"  profile table failed for {zip_code} {year}: {resp.status_code}")
             return {}
@@ -64,8 +68,8 @@ def fetch_profile(year, zip_code):
         if len(data) < 2:
             return {}
         return dict(zip(data[0], data[1]))
-    except Exception as e:
-        print(f"  error fetching profile for {zip_code} {year}: {e}")
+    except (requests.RequestException, ValueError):
+        print(f"  error fetching profile for {zip_code} {year}")
         return {}
 
 
@@ -107,5 +111,5 @@ for col in numeric_cols:
     df[col] = df[col].where(df[col] >= 0, other=None)
 
 print("\n", df.to_string(index=False))
-df.to_csv("camden_data.csv", index=False)
-print(f"\nsaved {len(df)} rows to camden_data.csv")
+df.to_csv("camden_data_refresh.csv", index=False)
+print(f"\nsaved {len(df)} rows to camden_data_refresh.csv")

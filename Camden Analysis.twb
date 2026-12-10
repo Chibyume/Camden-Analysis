@@ -29,8 +29,8 @@
     <datasource caption='FACT_SOCIOECONOMIC (CAMDEN_ANALYSIS.FACT_SOCIOECONOMIC) (PUBLIC)' inline='true' name='federated.0wbuztp10yt9vq1d6mlsv1u6ttj3' version='18.1'>
       <connection class='federated'>
         <named-connections>
-          <named-connection caption='kac12786.us-east-1.snowflakecomputing.com' name='snowflake.00blxkq0m8v3s81biuhs40yug2t0'>
-            <connection authentication='Username Password' class='snowflake' dbname='CAMDEN_ANALYSIS' max-varchar-size='' odbc-connect-string-extras='' one-time-sql='' schema='PUBLIC' server='kac12786.us-east-1.snowflakecomputing.com' service='' temp-table-detection='optimized' username='Ar2180' warehouse='COMPUTE_WH' />
+          <named-connection caption='example-account.snowflakecomputing.com' name='snowflake.00blxkq0m8v3s81biuhs40yug2t0'>
+            <connection authentication='Username Password' class='snowflake' dbname='CAMDEN_ANALYSIS' max-varchar-size='' odbc-connect-string-extras='' one-time-sql='' schema='PUBLIC' server='' service='' temp-table-detection='optimized' username='' warehouse='COMPUTE_WH' />
           </named-connection>
         </named-connections>
         <relation connection='snowflake.00blxkq0m8v3s81biuhs40yug2t0' name='FACT_SOCIOECONOMIC' table='[CAMDEN_ANALYSIS].[PUBLIC].[FACT_SOCIOECONOMIC]' type='table' />
