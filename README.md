@@ -22,6 +22,20 @@ I grew up in Camden, New Jersey, and wanted to know how much income and poverty 
 
 The dots are point estimates. The whiskers show the 90% confidence interval for each estimate. Poverty margins are expressed in percentage points (pp). The pairwise tests below use the uncertainty in the **difference** between two estimates because overlapping whiskers alone can be misleading. [Census guide to testing ACS differences](https://www2.census.gov/programs-surveys/acs/tech_docs/statistical_testing/2025_Instructions_for_Stat_Testing_ACS.pdf)
 
+## How I’d use this to plan SNAP outreach
+
+If a Camden nonprofit had one extra benefits navigator shift, I’d start by comparing **08102 and 08104**. In 2018–2022, the estimated poverty rate was 40.4% in 08102 and 35.2% in 08104. That difference was statistically inconclusive. The estimated number of residents below poverty was about **3,100 people in 08102** and **7,600 in 08104**. Looking at both areas makes it easier to spot a large population that a ranking by rate alone could overlook. [Census inputs](acs_2022_snapshot.csv)
+
+Before assigning the shift, I’d refresh the Census figures and ask the following questions.
+
+| Question | Evidence I’d check |
+| --- | --- |
+| How many households may be missing SNAP? | Compare estimated SNAP-eligible households with enrolled households for the same area and period. This requires a household eligibility estimate separate from the Census count of people below poverty. New Jersey publishes county totals, so I’d ask the county for aggregate local enrollment counts. [NJ program statistics](https://www.nj.gov/humanservices/dfd/news/reports/cps.shtml) |
+| Who already receives help? | Ask local partners how many distinct households they screened or assisted, grouped by where residents live. A household from 08104 may visit a site in 08102. Checking partner coverage helps avoid duplicating an existing service. |
+| Where do applicants get stuck? | For households screened in the same period, compare referrals, applications started, completed submissions, and decisions. Check appointment waits, pending cases, and the barriers residents report, such as difficulty submitting documents. |
+
+**How I’d choose the pilot.** If the local counts suggest many potentially eligible households in 08104 and partners are reaching few of them, I’d test a screening shift at a trusted neighborhood site. If residents are already being screened and applications stall at document submission, I’d use the shift for application help. I’d compare completed applications per navigator hour with similar shifts before the pilot, then follow that group long enough to count enrollments. Those local records would determine which pilot to try.
+
 ## Data and methods
 
 1. **Use a single Census release.** The inputs are from the **2018–2022 American Community Survey five-year Detailed Tables** for the five ZCTAs. Table B19013 supplies the published median income estimates and margins in 2022 dollars. Table B17001 supplies counts and margins for people below poverty (line 002) and everyone for whom poverty status was determined (line 001). [Source table B19013](https://www2.census.gov/programs-surveys/acs/summary_file/2022/table-based-SF/data/5YRData/acsdt5y2022-b19013.dat) · [Source table B17001](https://www2.census.gov/programs-surveys/acs/summary_file/2022/table-based-SF/data/5YRData/acsdt5y2022-b17001.dat)
