@@ -1,41 +1,44 @@
 # Camden County Income & Poverty Analysis
 
-I grew up in Camden, New Jersey, and wanted to quantify how income and poverty varied across nearby communities. I built a Python-to-Snowflake pipeline, queried Census estimates in SQL, and explored them in Tableau. The case study below focuses on two clearly defined measures across five Census ZIP Code Tabulation Areas (ZCTAs).
+I grew up in Camden, New Jersey, and wanted to know how much income and poverty varied across nearby communities. I built a Python-to-Snowflake pipeline, queried Census estimates in SQL, and explored them in Tableau. This case study compares five Census ZIP Code Tabulation Areas (ZCTAs) and shows which differences hold up after accounting for sampling error.
 
-![Two horizontal bar charts showing median household income and poverty rates in five Camden County ZCTAs in the 2022 ACS five-year release.](camden-snapshot.png)
+![Dot-and-whisker charts of median household income and poverty rates in five Camden County areas. Each point shows an ACS estimate and each whisker extends one 90% margin of error in either direction.](camden-snapshot.png)
 
-## What the data shows
+## Which differences hold up?
 
-In the 2022 ACS five-year release, median household income was **$30,679 in ZCTA 08102** and **$93,670 in 08106**, a difference of **$62,991** in the published point estimates. Estimated poverty rates were **40.4%** and **3.5%**, respectively. This snapshot shows how much nearby areas can differ and helps identify where to investigate local needs in more detail.
+- **08106 had higher median household income and lower poverty than each of the other four areas.** Compared with 08102, its estimated median income was **$62,991 higher** and its estimated poverty rate was **36.9 percentage points lower**. All eight comparisons involving 08106 were statistically significant after adjustment.
+- **08105 also had higher median household income than 08102.** The estimated gap was **$11,063**, with a Holm-adjusted p-value of **0.046**.
+- **The other 11 comparisons were inconclusive.** For example, 08105 had a poverty estimate about 14.0 percentage points below 08102, but the difference fell short of the threshold after adjustment (adjusted p = 0.190). The data leave the rest of the rankings uncertain.
+
+## Estimates and 90% margins of error
 
 | ZCTA | Median household income | Poverty rate |
 | :--- | ---: | ---: |
-| 08102 | $30,679 | 40.4% |
-| 08103 | $34,434 | 30.7% |
-| 08104 | $32,637 | 35.2% |
-| 08105 | $41,742 | 26.4% |
-| 08106 | $93,670 | 3.5% |
+| 08102 | $30,679 ± $3,695 | 40.4% ± 8.9 pp |
+| 08103 | $34,434 ± $9,472 | 30.7% ± 6.1 pp |
+| 08104 | $32,637 ± $6,201 | 35.2% ± 4.9 pp |
+| 08105 | $41,742 ± $5,086 | 26.4% ± 3.8 pp |
+| 08106 | $93,670 ± $10,999 | 3.5% ± 1.5 pp |
 
-## How I built it
+The dots are point estimates. The whiskers show the 90% confidence interval for each estimate. Poverty margins are expressed in percentage points (pp). The pairwise tests below use the uncertainty in the **difference** between two estimates because overlapping whiskers alone can be misleading. [Census guide to testing ACS differences](https://www2.census.gov/programs-surveys/acs/tech_docs/statistical_testing/2025_Instructions_for_Stat_Testing_ACS.pdf)
 
-- **Extract and load.** The Python collector retrieves public Census tables, and the Snowflake loader organizes the records by ZCTA and release year.
-- **Analyze and check.** The [SQL](analysis_queries%20%282%29.sql) selects the 2022 snapshot and checks for duplicate areas, missing values, and out-of-range estimates. The [chart script](plot_snapshot.py) verifies the five expected ZCTAs and plots the same two measures directly from the checked-in CSV.
-- **Visualize.** The [original Tableau workbook](Camden%20Analysis.twb) captures the exploratory phase. The chart above is the reviewed preview and runs entirely locally.
+## Data and methods
 
-## Data and limitations
+1. **Use a single Census release.** The inputs are from the **2018–2022 American Community Survey five-year Detailed Tables** for the five ZCTAs. Table B19013 supplies the published median income estimates and margins in 2022 dollars. Table B17001 supplies counts and margins for people below poverty (line 002) and everyone for whom poverty status was determined (line 001). [Source table B19013](https://www2.census.gov/programs-surveys/acs/summary_file/2022/table-based-SF/data/5YRData/acsdt5y2022-b19013.dat) · [Source table B17001](https://www2.census.gov/programs-surveys/acs/summary_file/2022/table-based-SF/data/5YRData/acsdt5y2022-b17001.dat)
+2. **Calculate the poverty margin.** The poverty rate is the share of the population with determined poverty status that is below poverty. Its approximate margin comes from the Census formula for a proportion whose numerator is part of its denominator. The resulting rates round to the poverty rates in the original project CSV. [Census handbook, Chapter 8](https://www.census.gov/content/dam/Census/library/publications/2020/acs/acs_general_handbook_2020.pdf#page=70)
+3. **Test the 20 differences.** I compared every pair of areas for each indicator using two-sided z-tests and the Census approximation for the standard error of a difference. It combines the two standard errors in quadrature and assumes their covariance is negligible. I applied a Holm correction across the 20 tests to control the chance of any false positive in the set at 10%. I call a difference supported when its adjusted p-value is below 0.10. The same nine differences also pass a 0.05 threshold. Tests use the unrounded calculated rates and margins. [Census guide to testing ACS differences](https://www2.census.gov/programs-surveys/acs/tech_docs/statistical_testing/2025_Instructions_for_Stat_Testing_ACS.pdf)
 
-The source is the **2018–2022 American Community Survey five-year release**. The two measures are [median household income](https://api.census.gov/data/2022/acs/acs5/subject/groups/S1901.html) (`S1901_C01_012E`) and the [share of people below the poverty level](https://api.census.gov/data/2022/acs/acs5/subject/groups/S1701.html) (`S1701_C03_001E`). ZCTAs approximate ZIP codes and can cross municipal boundaries.
-
-The chart reports survey point estimates without margins of error. The 2019, 2021, and 2022 five-year releases overlap, so I use one release for the comparison. The historical CSV includes additional exploratory columns with incomplete data or labels that need validation. The original Tableau view includes exploratory calculations and visuals outside this reviewed snapshot. [Census guidance on comparing ACS estimates](https://www.census.gov/programs-surveys/acs/guidance/comparing-acs-data.html)
+These are geographic comparisons within one five-year period. The 2019, 2021, and 2022 five-year releases overlap. ZCTAs approximate ZIP codes and can cross municipal boundaries. The five areas illustrate local differences and do not represent all of Camden County. [Census guidance on comparing ACS estimates](https://www.census.gov/programs-surveys/acs/guidance/comparing-acs-data.html)
 
 ## Reproduce the snapshot
 
-Use Python 3.11 or newer from the repository directory. The checked-in CSV makes this step independent of external accounts.
+Use Python 3.11 or newer from the repository directory. The [five input rows](acs_2022_snapshot.csv) include each published point estimate or count and its margin of error. The comparison report runs with the Python standard library. Rendering the chart also requires Matplotlib.
 
 ```sh
+python3 plot_snapshot.py --comparisons
 python3 -m venv .venv
 .venv/bin/python -m pip install matplotlib
 .venv/bin/python plot_snapshot.py
 ```
 
-To inspect the original pipeline, install `pandas`, `requests`, and `snowflake-connector-python` in the same environment. The collector reads `CENSUS_API_KEY` from the environment and writes a separate `camden_data_refresh.csv` for review. The loader reads the checked-in CSV and takes `SNOWFLAKE_USER`, `SNOWFLAKE_PASSWORD`, and `SNOWFLAKE_ACCOUNT` from the environment. Run it only in a Snowflake workspace where you can create tables in `CAMDEN_ANALYSIS.PUBLIC` using `COMPUTE_WH`. The exploratory Tableau workbook requires configuring your own data connection.
+The original pipeline is available for exploration. The Python collector pulls public Census subject and profile tables. It reads `CENSUS_API_KEY` and writes a separate `camden_data_refresh.csv`. The loader reads the original CSV (`pandas`, `requests`, and `snowflake-connector-python` support the pipeline) and takes `SNOWFLAKE_USER`, `SNOWFLAKE_PASSWORD`, and `SNOWFLAKE_ACCOUNT` from the environment. It uses `CAMDEN_ANALYSIS.PUBLIC` and `COMPUTE_WH`. The [SQL snapshot query](analysis_queries%20%282%29.sql) checks point estimates in that original pipeline. The [exploratory Tableau workbook](Camden%20Analysis.twb) requires its own connection. The published figure and comparison report use the five-row Detailed Tables extract above.
